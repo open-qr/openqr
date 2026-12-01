@@ -1,0 +1,107 @@
+# Builds, tests and publishes the portable static ZIP (openqr-static.zip, #19).
+#
+# Pull requests: read-only build + browser acceptance tests; the tested ZIP is
+# kept as a run artifact for review. Version tags (v*, same trigger as
+# docker.yml): the same checks at the tag's commit, then the publish job
+# attaches exactly those tested bytes to the tag's GitHub Release. No rebuild,
+# no manual upload, tags never move. Docker publication stays independent.
+name: static-release
+
+on:
+  pull_request:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    outputs:
+      sha256: ${{ steps.package.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - run: corepack enable
+
+      - run: pnpm install --frozen-lockfile
+
+      - run: pnpm typecheck
+
+      - name: Next production build (Docker/standalone distribution)
+        run: pnpm build
+        env:
+          NEXT_TELEMETRY_DISABLED: 1
+
+      - run: pnpm build:static
+
+      - id: package
+        run: |
+          pnpm package:static
+          echo "sha256=$(cut -d' ' -f1 dist/openqr-static.zip.sha256)" >> "$GITHUB_OUTPUT"
+        env:
+          # The ZIP's README links the source for exactly this build.
+          OPENQR_SOURCE_REF: ${{ github.ref_type == 'tag' && github.ref_name || github.event.pull_request.head.sha || github.sha }}
+
+      - run: pnpm exec playwright install --with-deps chromium
+
+      - name: Acceptance tests against the packaged ZIP (+ Next standalone smoke)
+        run: pnpm test:static
+        env:
+          OPENQR_TEST_NEXT: "1"
+
+      - run: pnpm test:release
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: openqr-static
+          path: |
+            dist/openqr-static.zip
+            dist/openqr-static.zip.sha256
+          if-no-files-found: error
+
+      - if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: static-test-results
+          path: test-results/
+          if-no-files-found: ignore
+
+  publish:
+    needs: build
+    if: github.event_name == 'push' && github.ref_type == 'tag' && startsWith(github.ref_name, 'v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    concurrency:
+      group: static-release-${{ github.ref_name }}
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: openqr-static
+          path: dist
+
+      - name: Attach the tested ZIP to the release
+        run: node scripts/static-release/publish.mjs --tag "$TAG" --zip dist/openqr-static.zip --sha256 "$SHA256"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.ref_name }}
+          SHA256: ${{ needs.build.outputs.sha256 }}

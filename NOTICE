@@ -26,4 +26,8 @@ texts):
 - Next.js, React, Radix UI, lucide-react, zustand, leaflet, react-leaflet,
   jspdf, svg2pdf.js, Tailwind CSS — see their respective licenses.
 
-Poppins font — SIL Open Font License 1.1.
+Poppins font — SIL Open Font License 1.1 (full text: app/fonts/OFL.txt).
+
+The static ZIP release (openqr-static.zip) bundles compiled copies of the
+third-party packages it uses; their licence texts travel inside it as
+THIRD_PARTY_LICENSES.txt.

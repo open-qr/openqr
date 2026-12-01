@@ -137,6 +137,34 @@ behind any reverse proxy). It needs **no environment variables, no database, no
 secrets** to run. The dev/start scripts above use port **3011**; the Docker
 image below serves on **3000**. The only configuration either way is `PORT`.
 
+### Static ZIP
+
+No Node, no build: every release tag attaches `openqr-static.zip`, a
+prebuilt copy of the generator that runs from any directory of any web server.
+Until the first one is published, see [Releases](https://github.com/open-qr/openqr/releases).
+
+1. Download the [latest](https://github.com/open-qr/openqr/releases/latest/download/openqr-static.zip)
+   (or pin one: `https://github.com/open-qr/openqr/releases/download/<tag>/openqr-static.zip`).
+2. Extract its contents into a dedicated directory, e.g. `/var/www/html/tools/qr/`.
+3. Visit that directory with a trailing slash: `https://example.com/tools/qr/`.
+
+To try it locally, run `python3 -m http.server 8000` inside the extracted
+directory and open `http://localhost:8000/`. Serve it over HTTP(S) (not
+`file://`), and over HTTPS where browser features need a secure context
+(clipboard, "My location"). Your web server sets the response headers. Everything
+runs in the browser; only the optional Location map and place search reach
+external services (OpenStreetMap/CARTO tiles, Nominatim).
+
+To upgrade, extract the new release into a fresh directory, switch the served
+directory (or a symlink) once it is complete, and keep the old one for rollback.
+Nothing updates an installation automatically. GitHub's "Source code (zip)"
+download is the unbuilt repository, a different file. Each ZIP's `README.txt`
+links the exact source it was built from.
+
+Build it yourself: `pnpm build:static && pnpm package:static` →
+`dist/openqr-static.zip` (byte-reproducible from the same commit and lockfile);
+`pnpm test:static` runs the browser acceptance tests against that file.
+
 ## Deploy (Docker image)
 
 A multi-arch image (`linux/amd64`, `linux/arm64`) is published to GHCR on every
