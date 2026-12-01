@@ -1,6 +1,9 @@
 // Minimal deterministic ZIP writer: fixed timestamps, fixed permissions, sorted
 // entries, no extra fields. Same input bytes in, same archive bytes out.
-import { crc32, deflateRawSync } from "node:zlib";
+// Deflate is fflate (pure JS), not node:zlib: zlib output differs between
+// builds/platforms, which would make a rebuilt tag look like a conflicting asset.
+import { deflateSync } from "fflate";
+import { crc32 } from "node:zlib";
 
 const DOS_TIME = 0; // 00:00:00
 const DOS_DATE = (0 << 9) | (1 << 5) | 1; // 1980-01-01, the ZIP epoch
@@ -13,7 +16,7 @@ export function createZip(entries) {
   let offset = 0;
   for (const { name, data } of sorted) {
     const nameBuf = Buffer.from(name, "utf8");
-    const packed = deflateRawSync(data, { level: 9 });
+    const packed = Buffer.from(deflateSync(data, { level: 9, mem: 8 }));
     const stored = packed.length >= data.length;
     const body = stored ? data : packed;
     const method = stored ? 0 : 8;
