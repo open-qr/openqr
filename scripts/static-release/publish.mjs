@@ -96,11 +96,14 @@ export function ghApi(repo, zipPath) {
   return {
     listReleases: async () => list(),
     async createDraft(tag, prerelease) {
-      gh(["release", "create", tag, "--repo", repo, "--verify-tag", "--draft", "--generate-notes", "--notes", MARKER,
-        ...(prerelease ? ["--prerelease"] : [])]);
-      const made = list().find((r) => r.tag_name === tag && r.draft);
-      if (!made) throw new Error(`created a draft for ${tag} but cannot find it`);
-      return made;
+      // Same guarantee as `gh release create --verify-tag`: the tag must already
+      // exist (this 404s, and throws, if it does not). Never creates a tag.
+      gh(["api", `repos/${repo}/git/ref/tags/${tag}`]);
+      // Create via REST and use the response: re-listing straight after creation
+      // can miss the new draft (read-after-write lag, first live run v1.1.0).
+      return json(["api", "--method", "POST", `repos/${repo}/releases`,
+        "-f", `tag_name=${tag}`, "-F", "draft=true", "-F", `prerelease=${prerelease}`,
+        "-F", "generate_release_notes=true", "-f", `body=${MARKER}`]);
     },
     async uploadAsset(release) {
       const url = `https://uploads.github.com/repos/${repo}/releases/${release.id}/assets?name=${ASSET}`;
