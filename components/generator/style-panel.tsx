@@ -52,7 +52,10 @@ function ShareButton() {
   const onShare = async () => {
     const st = useQrStore.getState();
     const cfg = encodeConfig({ input: st.input, override: st.override, structured: st.structured, values: st.values, style: st.style });
-    const url = `${window.location.origin}/#${cfg}`;
+    // Keep the current path: the static build may be mounted at any directory.
+    const share = new URL(window.location.href);
+    share.hash = cfg;
+    const url = share.toString();
     try {
       await navigator.clipboard.writeText(url);
       trackEvent("share_design", undefined, "Support");

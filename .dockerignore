@@ -21,3 +21,6 @@ Dockerfile
 mcp
 CONTRIBUTING.md
 README.md
+dist
+test-results
+playwright-report

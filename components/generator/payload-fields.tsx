@@ -1,6 +1,6 @@
 "use client";
 
-import dynamic from "next/dynamic";
+import { lazy, Suspense, useSyncExternalStore } from "react";
 import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
@@ -10,20 +10,34 @@ import { useQrStore } from "@/lib/store";
 import type { FieldValues, PayloadType } from "@/lib/payloads";
 import { useI18n } from "@/lib/i18n/locale-provider";
 
-const LocationPicker = dynamic(
-  () => import("@/components/generator/location-picker").then((m) => m.LocationPicker),
-  {
-    ssr: false,
-    loading: function LoadingMap() {
-      const { t } = useI18n();
-      return (
-        <div className="flex h-72 items-center justify-center rounded-xl border bg-muted text-sm text-muted-foreground">
-          {t("payloadFields.loadingMap")}
-        </div>
-      );
-    },
-  }
+// Leaflet touches `window` at import: load it only in the browser, only when the
+// Location form renders. `useIsClient` keeps the Next prerender from reaching it.
+const LazyLocationPicker = lazy(() =>
+  import("@/components/generator/location-picker").then((m) => ({ default: m.LocationPicker }))
 );
+
+const noopSubscribe = () => () => {};
+function useIsClient() {
+  return useSyncExternalStore(noopSubscribe, () => true, () => false);
+}
+
+function LoadingMap() {
+  const { t } = useI18n();
+  return (
+    <div className="flex h-72 items-center justify-center rounded-xl border bg-muted text-sm text-muted-foreground">
+      {t("payloadFields.loadingMap")}
+    </div>
+  );
+}
+
+function LocationPicker() {
+  if (!useIsClient()) return <LoadingMap />;
+  return (
+    <Suspense fallback={<LoadingMap />}>
+      <LazyLocationPicker />
+    </Suspense>
+  );
+}
 
 function useStructured() {
   const type = useQrStore((s) => s.structured) as PayloadType;

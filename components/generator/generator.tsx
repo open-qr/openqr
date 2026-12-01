@@ -51,7 +51,7 @@ export function Generator({ embedded = false, header, renderSuccess }: Generator
     const cfg = decodeConfig(window.location.hash.slice(1));
     if (cfg) {
       load(cfg);
-      history.replaceState(null, "", window.location.pathname);
+      history.replaceState(null, "", window.location.pathname + window.location.search);
     }
   }, [load]);
 
