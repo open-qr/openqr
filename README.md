@@ -8,6 +8,13 @@ browser — no tracking, no sign-up, no limits.
 ![No watermark](https://img.shields.io/badge/watermark-none-07B1B0)
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/openqr-mcp)
 
+> **Android app in closed beta: testers wanted.** OpenQR now has an Android app: scan a code and
+> see where it goes before anything opens, make and edit codes, and check scans, with the same
+> account as the website. Google needs 12 testers for 14 days before a new app can go public. If
+> you have an Android phone, joining takes about two minutes at
+> **[openqr.uk/android](https://openqr.uk/android?utm_source=github&utm_medium=readme&utm_campaign=android_beta)**,
+> and testers who keep it installed for the 14 days get a month of Pro free.
+
 Most online QR generators bait you with "free" and then add a watermark, cap your
 download size, hide vector export behind a paywall, or route your code through
 *their* servers so it dies when you stop paying. A QR code is just an open
