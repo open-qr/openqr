@@ -23,6 +23,9 @@ export const PAYLOAD_TYPES: { id: PayloadType; label: string }[] = [
   { id: "geo", label: "Location" },
 ];
 
+/** URI schemes written without "//" that the smart input already treats as URLs (see lib/detect.ts). */
+const OPAQUE_URI = /^(mailto:|tel:|sms:|geo:|wifi:|bitcoin:|nano:)/i;
+
 const s = (v: string | boolean | undefined) => (v == null ? "" : String(v)).trim();
 
 /** Escape special chars for Wi-Fi payloads. */
@@ -67,7 +70,9 @@ export function buildPayload(type: PayloadType, f: FieldValues): string {
     case "url": {
       const v = s(f.url);
       if (!v) return "";
-      return /^[a-z][\w+.-]*:\/\//i.test(v) || v.startsWith("mailto:") ? v : `https://${v}`;
+      // Keep a full URL, and keep URIs that have no "//" (mailto:, tel:, bitcoin:, nano:, ...)
+      // as they are: prefixing them gives "https://bitcoin:..." which no wallet opens.
+      return /^[a-z][\w+.-]*:\/\//i.test(v) || OPAQUE_URI.test(v) ? v : `https://${v}`;
     }
     case "text":
       return s(f.text);

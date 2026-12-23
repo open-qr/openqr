@@ -6,7 +6,7 @@ export type SmartType = "url" | "text" | "email" | "phone";
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const HAS_SCHEME = /^[a-z][\w+.-]*:\/\//i;
-const URI_SCHEME = /^(mailto:|tel:|sms:|geo:|wifi:|bitcoin:)/i;
+const URI_SCHEME = /^(mailto:|tel:|sms:|geo:|wifi:|bitcoin:|nano:)/i;
 const DOMAINish = /^[^\s]+\.[a-z]{2,}([/:?#].*)?$/i;
 const PHONEish = /^[+(]?[\d][\d\s().-]{5,}$/;
 
