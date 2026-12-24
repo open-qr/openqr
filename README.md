@@ -7,6 +7,8 @@ browser — no tracking, no sign-up, no limits.
 ![Next.js](https://img.shields.io/badge/Next.js-16-232E3A)
 ![No watermark](https://img.shields.io/badge/watermark-none-07B1B0)
 [![Listed on mcpservers.org](https://mcpservers.org/badge.svg)](https://mcpservers.org/servers/openqr-mcp)
+[![Indexed on TensorBlock MCP Index](https://mcp-index.tensorblock.co/v1/servers/github-open-qr-openqr-464d38bd/badge.svg)](https://www.tensorblock.co/mcp/servers/github-open-qr-openqr-464d38bd)
+
 
 Most online QR generators bait you with "free" and then add a watermark, cap your
 download size, hide vector export behind a paywall, or route your code through
